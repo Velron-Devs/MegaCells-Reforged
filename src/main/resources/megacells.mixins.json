@@ -1,0 +1,19 @@
+{
+  "required": true,
+  "minVersion": "0.8.5",
+  "package": "velrondevs.megacells.mixin",
+  "mixins": [
+    "AbstractCraftingUnitBlockMixin",
+    "CellWorkbenchBlockEntityMixin",
+    "CellWorkbenchMenuMixin",
+    "CraftingBlockItemMixin",
+    "ItemEntityMixin",
+    "ItemMenuHostMixin"
+  ],
+  "client": [
+    "client.CellWorkbenchScreenMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

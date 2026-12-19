@@ -1,0 +1,14 @@
+{
+  "model": {
+    "type": "ae2:composite",
+    "models": [
+      {
+        "type": "ae2:model",
+        "model": "megacells:part/cell_dock"
+      },
+      {
+        "type": "megacells:cell_dock_chassis"
+      }
+    ]
+  }
+}

@@ -1,0 +1,249 @@
+plugins {
+    id 'eclipse'
+    id 'idea'
+    id 'maven-publish'
+    id 'net.neoforged.moddev' version '2.0.150'
+}
+
+version = mcversion + "-" + mod_version + "-" + tag_lanzador
+group = mod_group_id
+
+base {
+    archivesName = mod_name
+}
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(25)
+    }
+    withSourcesJar()
+}
+
+// Datagen: las clases de datos (incluidos los objetos "dummy" de integraciones) viven en su propio source set
+// y no entran en el jar. Ver src/data/java.
+sourceSets {
+    main {
+        resources.srcDir 'src/generated/resources'
+
+        java {
+            // Integraciones sin release para 26.2 cuyas clases extienden/sobrescriben codigo del otro mod
+            // (el JVM las resolveria al cargar MEGACells): fuera del build hasta que existan. Ver docs/PORTING.md.
+            exclude 'velrondevs/megacells/integration/appsoul/**'
+            exclude 'velrondevs/megacells/integration/appbot/**'
+
+            exclude 'velrondevs/megacells/integration/arseng/**'
+            exclude 'velrondevs/megacells/integration/appliede/**'
+        }
+    }
+
+    data {
+        compileClasspath += main.compileClasspath + main.output
+        runtimeClasspath += main.runtimeClasspath + main.output
+    }
+}
+
+// Integraciones que solo se necesitan para ejecutar (no se publican en el pom)
+configurations {
+    localRuntime
+}
+configurations.runtimeClasspath.extendsFrom configurations.localRuntime
+
+neoForge {
+    // Version de NeoForge a usar (antes iba como dependency "net.neoforged:neoforge:...").
+    version = neoversion
+
+    mods {
+        "${mod_id}" {
+            sourceSet(sourceSets.main)
+            sourceSet(sourceSets.data)
+        }
+    }
+
+    runs {
+        def mainRes = file('src/main/resources').getAbsolutePath()
+
+        client {
+            client()
+            gameDirectory = file('run/client')
+            // Guia de AE2 (GuideME) recargable en caliente desde los fuentes del mod
+            systemProperty 'guideme.ae2.guide.sources', "${mainRes}/assets/${mod_id}/ae2guide"
+            systemProperty 'guideme.ae2.guide.sourcesNamespace', mod_id
+            def world = findProperty('vm_world') ?: 'world'
+            if (world && file("run/saves/${world}").isDirectory()) {
+                programArguments.addAll '--quickPlaySingleplayer', world.toString()
+            }
+        }
+
+        server {
+            server()
+            gameDirectory = file('run/server')
+            programArgument '--nogui'
+        }
+
+        // En 26.x el run de datos de cliente (GatherDataEvent.Client) genera tambien los providers de servidor
+        clientData {
+            clientData()
+            gameDirectory = file('run/data')
+            sourceSet = sourceSets.data
+            programArguments.addAll '--mod', mod_id,
+                                    '--all',
+                                    '--output', file('src/generated/resources/').getAbsolutePath(),
+                                    '--existing', mainRes,
+                                    '--existing', "${mainRes}/optional_cell_colours"
+        }
+
+        configureEach {
+            systemProperty 'forge.logging.markers', 'REGISTRIES'
+            logLevel = org.slf4j.event.Level.DEBUG
+        }
+    }
+
+    unitTest {
+        enable()
+        testedMod = mods.getByName(mod_id)
+    }
+}
+
+repositories {
+    mavenCentral()
+
+    // Applied Energistics 2 y GuideME (Maven oficial de AE2, alojado en NeoForged)
+    maven {
+        name = 'NeoForged'
+        url = 'https://maven.neoforged.net/releases'
+        content {
+            includeGroup 'org.appliedenergistics'
+        }
+    }
+
+    // AE2 Wireless Terminals (ModMaven)
+    maven {
+        name = 'ModMaven'
+        url = 'https://modmaven.dev/'
+        content {
+            includeGroup 'de.mari_023'
+        }
+    }
+
+    // Modern Applied Mekanistics (Velron-Devs) y Modern Mekanism (Modern-Mods, fork de Mekanism para 26.x)
+    maven {
+        name = 'JitPack'
+        url = 'https://jitpack.io'
+        content {
+            includeGroup 'com.github.Velron-Devs'
+            includeGroup 'com.github.Modern-Mods'
+        }
+    }
+
+    // JEI (llega como dependencia de runtime del jar de Applied Mekanistics)
+    maven {
+        name = 'BlameJared'
+        url = 'https://maven.blamejared.com'
+        content {
+            includeGroup 'mezz.jei'
+            includeGroup 'net.mezzdev.config'
+        }
+    }
+
+    // Mods sin Maven oficial
+    maven {
+        name = 'Curse Maven'
+        url = 'https://cursemaven.com'
+        content {
+            includeGroup 'curse.maven'
+        }
+    }
+}
+
+dependencies {
+    // Applied Energistics 2 (GuideME entra como dependencia de runtime transitiva)
+    api "org.appliedenergistics:appliedenergistics2:${ae2_version}"
+
+    // ae2wtlib
+    compileOnly "de.mari_023:ae2wtlib_api:${ae2wtlib_version}"
+    localRuntime "de.mari_023:ae2wtlib:${ae2wtlib_version}"
+
+    // applied mekanistics (fork Velron-Devs, solo compilacion: no existe Modern Mekanism 26.2 para el runtime; la API se toma de la 26.1.2)
+    compileOnly "${appmek_group}:Modern-Applied-Mekanistics:${appmek_version}"
+    compileOnly "${modern_mekanism_group}:Modern-Mekanism:${modern_mekanism_version}:all"
+
+    // applied flux (sin release 26.2: stub de compilacion con el jar 26.1.2)
+    compileOnly "curse.maven:${appflux_slug}-${appflux_id}:${appflux_file_id}"
+
+    // applied experienced (sin release 26.2: stub de compilacion con el jar 26.1.2)
+    compileOnly "curse.maven:${appex_slug}-${appex_id}:${appex_file_id}"
+
+    // tests unitarios
+    testImplementation "org.junit.jupiter:junit-jupiter:${junit_version}"
+    testImplementation "org.assertj:assertj-core:${assertj_version}"
+    testImplementation "net.neoforged:testframework:${testframework_version}"
+    testRuntimeOnly "org.junit.platform:junit-platform-launcher:${junit_platform_version}"
+}
+
+tasks.withType(ProcessResources).configureEach {
+    var replaceProperties = [
+        minecraft_version: mcversion,
+        minecraft_version_range: minecraft_version_range,
+        neo_version: neoversion,
+        neo_version_range: neo_version_range,
+        loader_version_range: loader_version_range,
+        mod_id: mod_id,
+        mod_license: mod_license,
+        mod_name: mod_name,
+        mod_named: mod_named,
+        mod_version: mod_version,
+        mod_authors: mod_authors,
+        mod_description: mod_description,
+        ae2_version: ae2_version,
+    ]
+
+    inputs.properties replaceProperties
+
+    exclude '**/.cache'
+
+    filesMatching(['META-INF/neoforge.mods.toml', 'pack.mcmeta']) {
+        expand replaceProperties + [project: project]
+    }
+}
+
+tasks.named('jar', Jar).configure {
+    from(rootProject.file('LICENSE')) {
+        rename { "${it}_${mod_id}" }
+    }
+    manifest {
+        attributes([
+            "Specification-Title"     : mod_name,
+            "Specification-Vendor"    : mod_authors,
+            "Specification-Version"   : "1",
+            "Implementation-Title"    : project.name,
+            "Implementation-Version"  : project.version,
+            "Implementation-Vendor"   : mod_authors,
+            "Implementation-Timestamp": new Date().format("yyyy-MM-dd'T'HH:mm:ssZ")
+        ])
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}
+
+tasks.withType(Test).configureEach {
+    useJUnitPlatform()
+}
+
+publishing {
+    publications {
+        register('mavenJava', MavenPublication) {
+            from components.java
+            groupId = project.group
+            artifactId = project.base.archivesName.get()
+            // Misma forma que AE2Things: <versionmod>-<loader>-<mcversion>
+            version = "${mod_version}-${tag_lanzador.toLowerCase()}-${mcversion}"
+        }
+    }
+    repositories {
+        maven {
+            url "file://${project.projectDir}/repo"
+        }
+    }
+}

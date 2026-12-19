@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "ae2:me_chest",
+    "megacells:cell_component_16m",
+    "ae2:dense_energy_cell",
+    "megacells:mega_fluid_cell_housing"
+  ],
+  "result": {
+    "id": "megacells:portable_fluid_cell_16m"
+  }
+}

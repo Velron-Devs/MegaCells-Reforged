@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "a": "ae2:quartz_vibrant_glass",
+    "b": "ae2:sky_dust",
+    "d": "#c:ingots/sky_steel"
+  },
+  "pattern": [
+    "aba",
+    "b b",
+    "ddd"
+  ],
+  "result": {
+    "id": "megacells:mega_item_cell_housing"
+  }
+}

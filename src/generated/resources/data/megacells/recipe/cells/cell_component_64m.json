@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "a": "ae2:matter_ball",
+    "b": "megacells:accumulation_processor",
+    "c": "megacells:cell_component_16m",
+    "d": "ae2:quartz_vibrant_glass"
+  },
+  "pattern": [
+    "aba",
+    "cdc",
+    "aca"
+  ],
+  "result": {
+    "id": "megacells:cell_component_64m"
+  }
+}

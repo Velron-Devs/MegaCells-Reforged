@@ -1,0 +1,40 @@
+modLoader = "javafml"
+loaderVersion = "${loader_version_range}"
+
+iconFile = "logo.png"
+authors = "${mod_authors}"
+credits = "s/o to the AE2 dev team and the AE2 Discord server for making this all possible. Original mod by gripe._90 (62832/MEGACells), ported by VelronDevs."
+license = "${mod_license}"
+
+issueTrackerURL = "https://github.com/62832/MEGACells/issues"
+displayURL = "https://github.com/62832/MEGACells"
+
+[[mods]]
+modId = "${mod_id}"
+version = "${mod_version}"
+displayName = "${mod_named}"
+description = '''${mod_description}'''
+
+[[mixins]]
+config = "megacells.mixins.json"
+
+[[dependencies.${mod_id}]]
+modId = "neoforge"
+type = "required"
+versionRange = "${neo_version_range}"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.${mod_id}]]
+modId = "minecraft"
+type = "required"
+versionRange = "${minecraft_version_range}"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.${mod_id}]]
+modId = "ae2"
+type = "required"
+versionRange = "[${ae2_version},)"
+ordering = "AFTER"
+side = "BOTH"
