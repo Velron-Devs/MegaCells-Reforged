@@ -38,7 +38,7 @@ jobs:
           echo "jitpack_tag=${VERSION}-neoforge-${MC}" >> $GITHUB_OUTPUT
 
       - name: Set up JDK
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v6
         with:
           java-version: ${{ steps.gradle_props.outputs.java_version }}
           distribution: "temurin"
