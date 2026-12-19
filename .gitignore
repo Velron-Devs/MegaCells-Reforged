@@ -31,3 +31,4 @@ src/generated/**/.cache/
 continuar.md
 repo
 .vscode
+docs/
