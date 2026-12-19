@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "megacells:mega_emc_interface"
+  ],
+  "result": {
+    "id": "megacells:cable_mega_emc_interface"
+  }
+}

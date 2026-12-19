@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "megacells:sky_steel_block"
+  ],
+  "result": {
+    "count": 9,
+    "id": "megacells:sky_steel_ingot"
+  }
+}
